@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Museos — React básico</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel">
+      const { useState, useMemo } = React;
+
+      
+      const MUSEOS = [
+        {
+          id: 1,
+          nombre: "Museo del Oro",
+          ciudad: "Bogotá",
+          categoria: "Historia",
+          imagen: "https://bogota.gov.co/sites/default/files/field/image/Museo-oro.jpg",
+        },
+        {
+          id: 2,
+          nombre: "Museo de Arte Moderno",
+          ciudad: "Medellín",
+          categoria: "Arte",
+          imagen: "https://www.elmamm.org/content/uploads/fly-images/10713/visitanos-exposicion-musa-mamm-1300x600-c.jpg",
+        },
+        {
+          id: 3,
+          nombre: "Parque Explora",
+          ciudad: "Medellín",
+          categoria: "Ciencia",
+          imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLKcdqasmIWG_phXbk7lLcSgC23FrEAnDlrQ&s",
+        },
+        {
+          id: 4,
+          nombre: "Museo Nacional",
+          ciudad: "Bogotá",
+          categoria: "Historia",
+          imagen: "https://www.infobae.com/new-resizer/w-jFlaGBM4Iu6p7FYrYHoKaG5Mo=/arc-anglerfish-arc2-prod-infobae/public/C5WZSIPOWZEF3LUHC5ENHU22PI.jpeg",
+        },
+        {
+          id: 5,
+          nombre: "Museo de Arte del Tolima",
+          ciudad: "Ibagué",
+          categoria: "Arte",
+          imagen: "https://static.arteinformado.com/resources/app/docs/organizacion/46/119246/grandes_obras2.jpg",
+        },
+      ];
+
+      
+      function Header() {
+        return (
+          <header className="header">
+            <h1 className="title">Museos</h1>
+            <p className="subtitle">Explora y filtra museos por categoría y ciudad</p>
+          </header>
+        );
+      }
+
+      function Filtros({ termino, setTermino, categoria, setCategoria }) {
+        return (
+          <section className="filters">
+            <input
+              className="input"
+              placeholder="Buscar por nombre o ciudad..."
+              value={termino}
+              onChange={(e) => setTermino(e.target.value)}
+            />
+
+            <select
+              className="select"
+              value={categoria}
+              onChange={(e) => setCategoria(e.target.value)}
+            >
+              <option value="Todas">Todas las categorías</option>
+              <option value="Arte">Arte</option>
+              <option value="Historia">Historia</option>
+              <option value="Ciencia">Ciencia</option>
+            </select>
+          </section>
+        );
+      }
+
+      function TarjetaMuseo({ museo, esFavorito, onToggleFav }) {
+        return (
+          <article className="card">
+            <div className="img-wrap">
+              <img src={museo.imagen} alt={museo.nombre} />
+            </div>
+            <div className="card-body">
+              <h3 className="card-title">{museo.nombre}</h3>
+              <p className="card-meta">
+                {museo.ciudad} • {museo.categoria}
+              </p>
+              <button className="btn" onClick={() => onToggleFav(museo.id)}>
+                {esFavorito ? "★ Quitar de favoritos" : "☆ Añadir a favoritos"}
+              </button>
+            </div>
+          </article>
+        );
+      }
+
+      function GridMuseos({ museos, favoritos, onToggleFav }) {
+        if (museos.length === 0) {
+          return <p className="empty">No hay resultados para tu búsqueda.</p>;
+        }
+        return (
+          <section className="grid">
+            {museos.map((m) => (
+              <TarjetaMuseo
+                key={m.id}
+                museo={m}
+                esFavorito={favoritos.includes(m.id)}
+                onToggleFav={onToggleFav}
+              />
+            ))}
+          </section>
+        );
+      }
+
+      function App() {
+        const [termino, setTermino] = useState("");
+        const [categoria, setCategoria] = useState("Todas");
+        const [favoritos, setFavoritos] = useState([]); // array de IDs
+
+        const museosFiltrados = useMemo(() => {
+          return MUSEOS.filter((m) => {
+            const coincideTexto =
+              m.nombre.toLowerCase().includes(termino.toLowerCase()) ||
+              m.ciudad.toLowerCase().includes(termino.toLowerCase());
+
+            const coincideCategoria =
+              categoria === "Todas" ? true : m.categoria === categoria;
+
+            return coincideTexto && coincideCategoria;
+          });
+        }, [termino, categoria]);
+
+        const toggleFavorito = (id) => {
+          setFavoritos((prev) =>
+            prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+          );
+        };
+
+        return (
+          <main className="container">
+            <Header />
+            <Filtros
+              termino={termino}
+              setTermino={setTermino}
+              categoria={categoria}
+              setCategoria={setCategoria}
+            />
+
+            <GridMuseos
+              museos={museosFiltrados}
+              favoritos={favoritos}
+              onToggleFav={toggleFavorito}
+            />
+
+            <footer className="footer">
+              <small>
+                {favoritos.length === 0
+                  ? "Aún no tienes favoritos."
+                  : `Tienes ${favoritos.length} museo(s) en favoritos.`}
+              </small>
+            </footer>
+          </main>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
