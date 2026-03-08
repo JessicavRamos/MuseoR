@@ -13,46 +13,10 @@
   <body>
     <div id="root"></div>
     <script type="text/babel">
-      const { useState, useMemo } = React;
+      const { useState, useMemo, useEffect } = React;
 
       
-      const MUSEOS = [
-        {
-          id: 1,
-          nombre: "Museo del Oro",
-          ciudad: "Bogotá",
-          categoria: "Historia",
-          imagen: "https://bogota.gov.co/sites/default/files/field/image/Museo-oro.jpg",
-        },
-        {
-          id: 2,
-          nombre: "Museo de Arte Moderno",
-          ciudad: "Medellín",
-          categoria: "Arte",
-          imagen: "https://www.elmamm.org/content/uploads/fly-images/10713/visitanos-exposicion-musa-mamm-1300x600-c.jpg",
-        },
-        {
-          id: 3,
-          nombre: "Parque Explora",
-          ciudad: "Medellín",
-          categoria: "Ciencia",
-          imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLKcdqasmIWG_phXbk7lLcSgC23FrEAnDlrQ&s",
-        },
-        {
-          id: 4,
-          nombre: "Museo Nacional",
-          ciudad: "Bogotá",
-          categoria: "Historia",
-          imagen: "https://www.infobae.com/new-resizer/w-jFlaGBM4Iu6p7FYrYHoKaG5Mo=/arc-anglerfish-arc2-prod-infobae/public/C5WZSIPOWZEF3LUHC5ENHU22PI.jpeg",
-        },
-        {
-          id: 5,
-          nombre: "Museo de Arte del Tolima",
-          ciudad: "Ibagué",
-          categoria: "Arte",
-          imagen: "https://static.arteinformado.com/resources/app/docs/organizacion/46/119246/grandes_obras2.jpg",
-        },
-      ];
+      
 
       
       function Header() {
@@ -126,12 +90,34 @@
       }
 
       function App() {
+
+        const [museos, setMuseos] = useState([]);
+
         const [termino, setTermino] = useState("");
         const [categoria, setCategoria] = useState("Todas");
         const [favoritos, setFavoritos] = useState([]); // array de IDs
 
+        useEffect(() => {
+
+  fetch("https://api.sampleapis.com/coffee/hot")
+    .then((res) => res.json())
+    .then((data) => {
+
+      const museosConvertidos = data.slice(0, 8).map((item, index) => ({
+        id: index + 1,
+        nombre: item.title,
+        ciudad: "Colombia",
+        categoria: "Cultura",
+        imagen: item.image
+      }));
+
+      setMuseos(museosConvertidos);
+    });
+
+}, []);
+
         const museosFiltrados = useMemo(() => {
-          return MUSEOS.filter((m) => {
+          return museos.filter((m) => {
             const coincideTexto =
               m.nombre.toLowerCase().includes(termino.toLowerCase()) ||
               m.ciudad.toLowerCase().includes(termino.toLowerCase());
@@ -141,7 +127,7 @@
 
             return coincideTexto && coincideCategoria;
           });
-        }, [termino, categoria]);
+        }, [termino, categoria, museos]);
 
         const toggleFavorito = (id) => {
           setFavoritos((prev) =>
